@@ -1,4 +1,9 @@
-{ config, lib, ... }:
+{
+  config,
+  options,
+  lib,
+  ...
+}:
 {
 
   networking.firewall.allowedTCPPorts = [
@@ -32,5 +37,17 @@
           if config.networking.nameservers == [ ] then cloudflare else config.networking.nameservers;
       in
       map escapeIPv6 resolvers;
+  }
+  // lib.optionalAttrs (options.services.nginx ? checkConfig) {
+    checkConfig.skips = [
+      # https://gixy.io/plugins/resolver_external
+      "resolver_external"
+      # nixpkgs defaults
+      # https://github.com/NixOS/nixpkgs/blob/b403de131b5c9ee52e5c722be89b78cda866d7be/nixos/modules/services/web-servers/nginx/default.nix#L1452
+      "default_server_flag"
+      "try_files_is_evil_too"
+      "proxy_buffering_off"
+      "ssl_ecdh_curve"
+    ];
   };
 }
